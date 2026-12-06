@@ -1,0 +1,221 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:Mikailouu.ViewModels;assembly=Mikailouu"
+        mc:Ignorable="d"
+        x:Class="Mikailouu.Views.SettingsWindow"
+        x:DataType="vm:SettingsViewModel"
+
+        Width="520"
+        Height="560"
+        CanResize="False"
+        SystemDecorations="None"
+        TransparencyLevelHint="AcrylicBlur"
+        Background="Transparent"
+        WindowStartupLocation="CenterOwner"
+        ExtendClientAreaToDecorationsHint="True">
+
+    <Design.DataContext>
+        <vm:SettingsViewModel/>
+    </Design.DataContext>
+
+    <Window.Styles>
+        <Style Selector="TextBlock.section-header">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource TextSecondary}"/>
+            <Setter Property="Margin" Value="0,4,0,8"/>
+        </Style>
+        <Style Selector="Border.setting-card">
+            <Setter Property="Background" Value="{StaticResource Background0}"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="16,12"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+        </Style>
+        <Style Selector="TextBlock.setting-label">
+            <Setter Property="Foreground" Value="{StaticResource White}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="TextBlock.setting-desc">
+            <Setter Property="Foreground" Value="{StaticResource TextMuted}"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Margin" Value="0,2,0,0"/>
+        </Style>
+        <Style Selector="ToggleSwitch">
+            <Setter Property="OnContent" Value=""/>
+            <Setter Property="OffContent" Value=""/>
+        </Style>
+    </Window.Styles>
+
+    <Border CornerRadius="8">
+        <Panel>
+            <ExperimentalAcrylicBorder IsHitTestVisible="False" CornerRadius="8">
+                <ExperimentalAcrylicBorder.Material>
+                    <ExperimentalAcrylicMaterial
+                        BackgroundSource="Digger"
+                        TintColor="Black"
+                        TintOpacity="1"
+                        MaterialOpacity="1" />
+                </ExperimentalAcrylicBorder.Material>
+            </ExperimentalAcrylicBorder>
+
+            <Grid RowDefinitions="Auto,*,Auto" Margin="24,20">
+
+                <!-- Header -->
+                <StackPanel Grid.Row="0" Margin="0,0,0,16">
+                    <TextBlock Text="Paramètres"
+                               FontSize="22"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource White}"/>
+                </StackPanel>
+
+                <ScrollViewer Grid.Row="1"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="4">
+
+                        <TextBlock Classes="section-header" Text="GÉNÉRAL"/>
+
+                        <Border Classes="setting-card">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Classes="setting-label" Text="Démarrage automatique"/>
+                                    <TextBlock Classes="setting-desc" Text="Lancer MIKAILOUU au démarrage de Windows"/>
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1"
+                                              IsChecked="{Binding AutoStart, Mode=TwoWay}"
+                                              VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+
+                        <Border Classes="setting-card">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Classes="setting-label" Text="Démarrer réduit"/>
+                                    <TextBlock Classes="setting-desc" Text="Démarrer en arrière-plan"/>
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1"
+                                              IsChecked="{Binding StartMinimized, Mode=TwoWay}"
+                                              VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+
+                        <Border Classes="setting-card">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Classes="setting-label" Text="Discord Rich Presence"/>
+                                    <TextBlock Classes="setting-desc" Text="Afficher votre lecture sur Discord"/>
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1"
+                                              IsChecked="{Binding EnableDiscordPresence, Mode=TwoWay}"
+                                              VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+
+                        <Border Classes="setting-card">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Classes="setting-label" Text="Notifications des épisodes"/>
+                                    <TextBlock Classes="setting-desc" Text="Recevoir une notification Windows lorsqu’un nouvel épisode de vos listes sort"/>
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1"
+                                              IsChecked="{Binding EnableEpisodeNotifications, Mode=TwoWay}"
+                                              VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+
+                        <Border Classes="setting-card">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Classes="setting-label" Text="Téléchargeur intégré"/>
+                                    <TextBlock Classes="setting-desc" Text="Télécharger les torrents dans MIKAILOUU. Désactivez pour utiliser votre client torrent"/>
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1"
+                                              IsChecked="{Binding UseBuiltInDownloader, Mode=TwoWay}"
+                                              VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+
+                        <TextBlock Classes="section-header" Text="LECTURE" Margin="0,12,0,8"/>
+
+                        <Border Classes="setting-card">
+                            <StackPanel Spacing="8">
+                                <StackPanel>
+                                    <TextBlock Classes="setting-label" Text="Dossier des épisodes"/>
+                                    <TextBlock Classes="setting-desc" Text="Emplacement de stockage des épisodes téléchargés"/>
+                                </StackPanel>
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,2,0,0">
+                                    <TextBox Grid.Column="0"
+                                             Text="{Binding EpisodesFolder, Mode=TwoWay}"
+                                             IsReadOnly="True"
+                                             FontSize="12"
+                                             VerticalAlignment="Center"/>
+                                    <Button Grid.Column="1"
+                                           
+                                            Command="{Binding BrowseEpisodesFolderCommand}"
+                                            Content="Parcourir"
+                                            Margin="8,0,0,0"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Classes="setting-card">
+                            <StackPanel Spacing="8">
+                                <StackPanel>
+                                    <TextBlock Classes="setting-label" Text="Lecteur vidéo"/>
+                                    <TextBlock Classes="setting-desc" Text="Lecteur préféré pour regarder les animés"/>
+                                </StackPanel>
+                                <ComboBox ItemsSource="{Binding AvailablePlayers}"
+                                          SelectedItem="{Binding SelectedPlayer, Mode=TwoWay}"
+                                          HorizontalAlignment="Stretch"
+                                          FontSize="12"
+                                          Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Classes="section-header" Text="DONNÉES" Margin="0,12,0,8"/>
+
+                        <Border Classes="setting-card">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Classes="setting-label" Text="Vider le cache"/>
+                                    <TextBlock Classes="setting-desc" Text="Effacer les données et images d’animés en cache"/>
+                                </StackPanel>
+                                <Button Grid.Column="1"
+                                       
+                                        Command="{Binding ClearCacheCommand}"
+                                        IsEnabled="{Binding !IsClearingCache}"
+                                        VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <PathIcon Data="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"
+                                                  Width="14" Height="14"
+                                                  Foreground="{StaticResource TextSecondary}"/>
+                                        <TextBlock Text="Effacer" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </Border>
+
+                    </StackPanel>
+                </ScrollViewer>
+
+                <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" Margin="0,16,0,0">
+                    <Button Grid.Column="1"
+                            Content="Annuler"
+                            Click="OnCancel"
+                            Margin="0,0,8,0"/>
+                    <Button Grid.Column="2"
+                            Command="{Binding SaveCommand}"
+                            Click="OnSave"
+                            Classes="primary"
+                            Padding="20,8">
+                        <TextBlock Text="Enregistrer"/>
+                    </Button>
+                </Grid>
+
+            </Grid>
+        </Panel>
+    </Border>
+</Window>

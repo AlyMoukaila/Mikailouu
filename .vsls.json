@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json.schemastore.org/vsls.json",
+  "gitignore": "exclude",
+  "excludeFiles": [
+    "**/.env",
+    "**/.env.*",
+    "**/secrets.json",
+    "**/secrets.*",
+    "**/*.key",
+    "**/*.pem",
+    "**/*.p12",
+    "**/*.pfx",
+    "**/*.credentials",
+    "**/id_rsa",
+    "**/id_ed25519",
+    "**/.ssh/**",
+    "**/tokens/**",
+    "**/.git/**"
+  ]
+}

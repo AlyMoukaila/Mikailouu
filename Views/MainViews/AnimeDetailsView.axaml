@@ -1,0 +1,715 @@
+<UserControl
+    x:Class="Mikailouu.Views.AnimeDetailsView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:models="clr-namespace:Mikailouu.Models;assembly=Mikailouu"
+    xmlns:views="clr-namespace:Mikailouu.Views;assembly=Mikailouu"
+    xmlns:asyncImageLoader="clr-namespace:AsyncImageLoader;assembly=AsyncImageLoader.Avalonia"
+    xmlns:vm="clr-namespace:Mikailouu.ViewModels;assembly=Mikailouu"
+    xmlns:anime="clr-namespace:Mikailouu.Services.Anime"
+    xmlns:misc="clr-namespace:Mikailouu.Misc"
+    x:DataType="vm:AnimeDetailsViewModel">
+    <Border
+        x:Name="Root"
+        Padding="0"
+        Background="{StaticResource BackgroundBlack}">
+        <Grid>
+            <TabControl x:Name="MainTabControl"
+                        IsVisible="{Binding Details, Converter={x:Static ObjectConverters.IsNotNull}}"
+                        Padding="0"
+                        Margin="0"
+                        TabStripPlacement="Top"
+                        SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}">
+                <TabControl.Styles>
+                    <Style Selector="TabControl">
+                        <Setter Property="Background" Value="Transparent"/>
+                    </Style>
+                    <Style Selector="TabItem">
+                        <Setter Property="IsVisible" Value="False"/>
+                    </Style>
+                </TabControl.Styles>
+                
+                <!-- Details Tab -->
+                <TabItem>
+                    <ScrollViewer x:Name="DetailsScroll" Padding="0" Margin="0">
+                        <Grid RowDefinitions="Auto,Auto">
+                            <Grid Row="0" Height="600" Margin="0">
+                                <!-- Blurred Background Image -->
+                                <Image asyncImageLoader:ImageLoader.Source="{Binding Details.MainPicture.Large}"
+                                       Stretch="UniformToFill"
+                                       Height="550"
+                                       VerticalAlignment="Top">
+                                    <Image.Effect>
+                                        <BlurEffect Radius="35"/>
+                                    </Image.Effect>
+                                </Image>
+                                
+                                <!-- Dark Overlay -->
+                                <Border Background="#AA000000" />
+                                
+                                <!-- Main Content Grid -->
+                                <Grid Margin="50,100,50,50">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="330"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    
+                                    <StackPanel Grid.Column="1" Margin="40,0,0,50" Spacing="0" VerticalAlignment="Bottom">
+                                        <!-- Title -->
+                                        <TextBlock x:Name="TitleText" Text="{Binding Details.Title}"
+                                                   FontSize="56"
+                                                   FontWeight="Bold"
+                                                   Foreground="White"
+                                                   TextWrapping="Wrap"
+                                                   Cursor="Hand"
+                                                   Tapped="OnTitleTap"
+                                                   ToolTip.Tip="Copier le titre"
+                                                   Margin="0,0,0,6"/>
+                                        
+                                        <!-- Japanese Title + Metadata -->
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,20" Spacing="10">
+                                            <TextBlock Text="{Binding Details.AlternativeTitles.Japanese}"
+                                                       FontSize="14"
+                                                       Foreground="{StaticResource TextSecondary}"/>
+                                            <TextBlock Text="•" 
+                                                       FontSize="14"
+                                                       Foreground="{StaticResource TextMuted}"/>
+                                            <TextBlock Text="{Binding Details.StartDate}"
+                                                       FontSize="14"
+                                                       Foreground="{StaticResource TextSecondary}"/>
+                                            <TextBlock Text="•" 
+                                                       FontSize="14"
+                                                       Foreground="{StaticResource TextMuted}"/>
+                                            <TextBlock FontSize="14"
+                                                       Foreground="{StaticResource TextSecondary}">
+                                                <Run Text="{Binding Details.NumEpisodes, Converter={x:Static misc:MediaMode.UnitCount}}"/>
+                                            </TextBlock>
+                                            <TextBlock Text="•" 
+                                                       FontSize="14"
+                                                       Foreground="{StaticResource TextMuted}"/>
+                                            <TextBlock  Text="{Binding Details.MediaType}"
+                                                        FontSize="14"
+                                                        Foreground="{StaticResource TextSecondary}">
+                                            </TextBlock>
+                                        </StackPanel>
+                                        
+                                        <!-- Action Buttons -->
+                                        <Grid Margin="0,0,0,30">
+                                            <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Left">
+                                                <Button Classes="primary" 
+                                                        BorderThickness="0"
+                                                        CornerRadius="6"
+                                                        Padding="28,13">
+                                                    <Button.IsVisible>
+                                                        <MultiBinding Converter="{StaticResource AllTrueMultiValueConverter}">
+                                                            <Binding Path="Details.UserStatus"
+                                                                     Converter="{x:Static ObjectConverters.IsNotNull}"/>
+                                                            <Binding Source="{x:Static anime:AnimeService.IsLoggedIn}"/>
+                                                        </MultiBinding>
+                                                    </Button.IsVisible>
+                                                    
+                                                    <Button.Flyout>
+                                                        <MenuFlyout Placement="Bottom">
+                                                            <MenuItem Header="{Binding Watching, Source={x:Static misc:MediaMode.Instance}}" Command="{Binding UpdateStatusCommand}" CommandParameter="Watching"/>
+                                                            <MenuItem Header="Terminé" Command="{Binding UpdateStatusCommand}" CommandParameter="Completed"/>
+                                                            <MenuItem Header="En pause" Command="{Binding UpdateStatusCommand}" CommandParameter="OnHold"/>
+                                                            <MenuItem Header="Abandonné" Command="{Binding UpdateStatusCommand}" CommandParameter="Dropped"/>
+                                                            <MenuItem Header="{Binding PlanTo, Source={x:Static misc:MediaMode.Instance}}" Command="{Binding UpdateStatusCommand}" CommandParameter="PlanToWatch"/>
+                                                        </MenuFlyout>
+                                                    </Button.Flyout>
+                                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                                        <TextBlock Text="{Binding SelectedStatus, Converter={x:Static misc:MediaMode.StatusText}}" 
+                                                                   FontSize="15"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="White"/>
+                                                        <Image Source="{SvgImage /Resources/Icons/chevronDown_icon.svg}" Width="20" Height="20"/>
+                                                    </StackPanel>
+                                                </Button>
+                                                
+                                                <Button Classes="primary" 
+                                                        BorderThickness="0"
+                                                        CornerRadius="6"
+                                                        Padding="28,13"
+                                                        Command="{Binding AddToListCommand}">
+                                                    <Button.IsVisible>
+                                                        <MultiBinding Converter="{StaticResource AllTrueMultiValueConverter}">
+                                                            <Binding Path="Details.UserStatus"
+                                                                     Converter="{x:Static ObjectConverters.IsNull}"/>
+                                                            <Binding Source="{x:Static anime:AnimeService.IsLoggedIn}"/>
+                                                        </MultiBinding>
+                                                    </Button.IsVisible>
+                                                        <StackPanel Orientation="Horizontal" Spacing="10">
+                                                        <PathIcon Data="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" 
+                                                                  Width="16" 
+                                                                  Height="16"
+                                                                  Foreground="White"/>
+                                                        <TextBlock Text="Ajouter à la liste"
+                                                                   FontSize="15"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="White"/>
+                                                    </StackPanel>
+                                                </Button>
+                                                
+                                                <Button Classes="primary" 
+                                                        BorderThickness="0"
+                                                        CornerRadius="6"
+                                                        Padding="28,13"
+                                                        Command="{Binding GoToWatchPageCommand}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                                        <Image Source="{SvgImage /Resources/Icons/play_icon.svg}" Width="22" Height="22"/>
+                                                        <TextBlock Text="{Binding Go, Source={x:Static misc:MediaMode.Instance}}" 
+                                                                   FontSize="15"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="White"/>
+                                                    </StackPanel>
+                                                </Button>
+                                                
+                                                <Button Classes="primary" 
+                                                        BorderThickness="0"
+                                                        CornerRadius="6"
+                                                        Padding="28,13"
+                                                        ToolTip.Tip="Ouvrir le manga adapté de cet animé"
+                                                        IsVisible="{Binding IsAnime, Source={x:Static misc:MediaMode.Instance}}"
+                                                        Command="{Binding OpenMangaCommand}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                                        <Image Source="{SvgImage /Resources/Icons/book_icon.svg}" Width="20" Height="20"/>
+                                                        <TextBlock Text="Manga" 
+                                                                   FontSize="15"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="White"/>
+                                                    </StackPanel>
+                                                </Button>
+                                                
+                                                <!-- Rating Button with Dropdown -->
+                                                <Button
+                                                        BorderThickness="0"
+                                                        CornerRadius="6"
+                                                        Padding="28,13"
+                                                        IsVisible="{Binding Source={x:Static anime:AnimeService.IsLoggedIn}}">
+                                                    <Button.Flyout>
+                                                        <MenuFlyout Placement="Bottom">
+                                                            <MenuItem Header="1" Command="{Binding UpdateScoreCommand}" CommandParameter="1"/>
+                                                            <MenuItem Header="2" Command="{Binding UpdateScoreCommand}" CommandParameter="2"/>
+                                                            <MenuItem Header="3" Command="{Binding UpdateScoreCommand}" CommandParameter="3"/>
+                                                            <MenuItem Header="4" Command="{Binding UpdateScoreCommand}" CommandParameter="4"/>
+                                                            <MenuItem Header="5" Command="{Binding UpdateScoreCommand}" CommandParameter="5"/>
+                                                            <MenuItem Header="6" Command="{Binding UpdateScoreCommand}" CommandParameter="6"/>
+                                                            <MenuItem Header="7" Command="{Binding UpdateScoreCommand}" CommandParameter="7"/>
+                                                            <MenuItem Header="8" Command="{Binding UpdateScoreCommand}" CommandParameter="8"/>
+                                                            <MenuItem Header="9" Command="{Binding UpdateScoreCommand}" CommandParameter="9"/>
+                                                            <MenuItem Header="10" Command="{Binding UpdateScoreCommand}" CommandParameter="10"/>
+                                                        </MenuFlyout>
+                                                    </Button.Flyout>
+                                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                                        <PathIcon Data="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" 
+                                                                  Width="16" 
+                                                                  Height="16"
+                                                                  Foreground="White"/>
+                                                        <TextBlock Text="{Binding ScoreText}" 
+                                                                   FontSize="15"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="White">
+                                                        </TextBlock>
+                                                    </StackPanel>
+                                                </Button>
+                                            </StackPanel>
+                                            
+                                            <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
+                                                <Button Classes="round"
+                                                        BorderThickness="0"
+                                                        Width="50"
+                                                        Height="50"
+                                                        CornerRadius="25"
+                                                        Command="{Binding OpenMalPageCommand}">
+                                                    <ToolTip.Tip>
+                                                        <TextBlock Text="Ouvrir la page dans le navigateur"/>
+                                                    </ToolTip.Tip>
+                                                    <Image Source="{SvgImage /Resources/Icons/globe_icon.svg}"  
+                                                               Width="22" 
+                                                               Height="22"/>
+                                                </Button>
+                                                
+                                                <Button Classes="round"
+                                                        BorderThickness="0"
+                                                        Width="50"
+                                                        Height="50"
+                                                        CornerRadius="25"
+                                                        Command="{Binding CopyPageUrlCommand}">
+                                                    <PathIcon Data="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z" 
+                                                              Width="22" 
+                                                              Height="22"
+                                                              Foreground="White"
+                                                              ToolTip.Tip="Copier l’adresse de la page"/>
+                                                </Button>
+                                                
+                                                <Button Classes="round"
+                                                        BorderThickness="0"
+                                                        Width="50"
+                                                        Height="50"
+                                                        CornerRadius="25"
+                                                        Command="{Binding RemoveFromListCommand}">
+                                                    <Button.IsVisible>
+                                                        <MultiBinding Converter="{StaticResource AllTrueMultiValueConverter}">
+                                                            <Binding Path="Details.UserStatus"
+                                                                     Converter="{x:Static ObjectConverters.IsNotNull}"/>
+                                                            <Binding Source="{x:Static anime:AnimeService.IsLoggedIn}"/>
+                                                        </MultiBinding>
+                                                    </Button.IsVisible>
+                                                    <Image Source="{SvgImage /Resources/Icons/delete_icon.svg}"  Width="22" 
+                                                           Height="22"
+                                                           ToolTip.Tip="Retirer de la liste"/>
+                                                </Button>
+                                            </StackPanel>
+                                        </Grid>
+                                        
+                                        <!-- Trailer, Studio and Popularity Row -->
+                                        <Grid Margin="0,0,0,25">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="20"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            
+                                            <!-- Trailer -->
+                                            <StackPanel Grid.Column="0" Spacing="12" IsVisible="{Binding Details.TrailerUrl, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                <TextBlock Text="Bande-annonce"
+                                                           FontSize="12"
+                                                           Foreground="{StaticResource TextMuted}"
+                                                           FontWeight="SemiBold"
+                                                           LetterSpacing="1"/>
+                                                <Button Width="168"
+                                                        Height="94"
+                                                        CornerRadius="10"
+                                                        Padding="0"
+                                                        Background="{StaticResource Surface2}"
+                                                        ClipToBounds="True"
+                                                        Command="{Binding OpenUrlCommand}"
+                                                        CommandParameter="{Binding Details.TrailerUrl, Converter={StaticResource YoutubeEmbedUrlToWatchUrlConverter}}">
+                                                    <Grid ToolTip.Tip="Lire la bande-annonce">
+                                                        <Image Stretch="UniformToFill" ClipToBounds="True"
+                                                               asyncImageLoader:ImageLoader.Source="{Binding Details.TrailerUrl, Converter={StaticResource YoutubeThumbnailConverter}}"/>
+                                                        <Border Background="#40000000"/>
+                                                        <Grid>
+                                                            <Ellipse Width="30" Height="30"
+                                                                     Fill="{StaticResource RedColor}"
+                                                                     Opacity="0.95"/>
+                                                            <PathIcon Data="M8 5v14l11-7z"
+                                                                      Width="16" Height="16"
+                                                                      Foreground="White"
+                                                                      Margin="6,0,0,0"/>
+                                                        </Grid>
+                                                    </Grid>
+                                                </Button>
+                                            </StackPanel>
+                                            
+                                            <!-- Studio -->
+                                            <StackPanel Grid.Column="2" Spacing="12">
+                                                <TextBlock Text="{Binding Creator, Source={x:Static misc:MediaMode.Instance}}" 
+                                                           FontSize="12"
+                                                           Foreground="{StaticResource TextMuted}"
+                                                           FontWeight="SemiBold"
+                                                           LetterSpacing="1"/>
+                                                <TextBlock Text="{Binding Details.Studios[0]}"
+                                                           FontSize="15"
+                                                           Foreground="White"
+                                                           FontWeight="Medium"/>
+                                            </StackPanel>
+                                            
+                                            <!-- Popularity -->
+                                            <StackPanel Grid.Column="4" Spacing="12">
+                                                <TextBlock Text="Popularité"
+                                                           FontSize="12"
+                                                           Foreground="{StaticResource TextMuted}"
+                                                           FontWeight="SemiBold"
+                                                           LetterSpacing="1"/>
+                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                    <PathIcon Data="M16 17v2H2v-2s0-4 7-4 7 4 7 4m-3.5-9.5A3.5 3.5 0 1 0 9 11a3.5 3.5 0 0 0 3.5-3.5m3.44 5.5A5.32 5.32 0 0 1 18 17v2h4v-2s0-3.63-6.06-4M15 4a3.39 3.39 0 0 0-1.93.59 5 5 0 0 1 0 5.82A3.39 3.39 0 0 0 15 11a3.5 3.5 0 0 0 0-7z"
+                                                              Width="18"
+                                                              Height="18"
+                                                              Foreground="{StaticResource Gold}"/>
+                                                    <TextBlock Text="{Binding Details.Popularity, StringFormat='{}#{0}'}"
+                                                               FontSize="15"
+                                                               Foreground="White"
+                                                               FontWeight="Medium"
+                                                               VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Grid>
+                                    </StackPanel>
+                                </Grid>
+                            </Grid>
+                        
+                            <Grid Row="1" Margin="50,10,50,60">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="330"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <!-- Left column: sits in row 1 with a negative margin so it overlaps the hero but still counts toward scroll height -->
+                                    <Grid Grid.Column="0" RowDefinitions="Auto,Auto,Auto,Auto" Margin="0,-460,0,0" VerticalAlignment="Top">
+                                        <Grid Grid.Row="0" Height="495">
+                                            <!-- Poster -->
+                                            <Border CornerRadius="12"
+                                                    BoxShadow="0 10 40 #80000000"
+                                                    Width="330"
+                                                    Height="495"
+                                                    ClipToBounds="True"
+                                                    VerticalAlignment="Top">
+                                                <Image asyncImageLoader:ImageLoader.Source="{Binding Details.MainPicture.Large}"
+                                                       Stretch="UniformToFill"/>
+                                            </Border>
+                                            
+                                            <!-- Rating Badge -->
+                                            <Border Background="{StaticResource Background0}"
+                                                    CornerRadius="20"
+                                                    Padding="16,10"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Bottom"
+                                                    Margin="0,0,0,-20"
+                                                    BoxShadow="0 4 12 #40000000">
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <PathIcon Data="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"
+                                                              Width="20"
+                                                              Height="20"
+                                                              Foreground="{StaticResource Gold}"/>
+                                                    <TextBlock Text="{Binding Details.Mean, StringFormat='{}{0:0.0}'}"
+                                                               FontSize="20"
+                                                               FontWeight="Bold"
+                                                               Foreground="White"
+                                                               VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </Grid>
+                                        
+                                        <StackPanel Grid.Row="1" Margin="0,50,0,0" IsVisible="{Binding Details.UserStatus, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                            <ProgressBar Height="8"
+                                                         Value="{Binding WatchedEpisodes}"
+                                                         Maximum="{Binding Details.NumEpisodes}"
+                                                         IsVisible="{Binding Details.NumEpisodes, Converter={StaticResource GreaterThanZeroConverter}}"
+                                                         Background="#333333"
+                                                         Foreground="{StaticResource RedColor}"
+                                                         CornerRadius="4"/>
+                                            <Grid Margin="0, 8, 0, 0">
+                                                <TextBlock HorizontalAlignment="Left"
+                                                           Foreground="{StaticResource TextSecondary}"
+                                                           FontSize="12">
+                                                    <Run Text="{Binding Watched, Source={x:Static misc:MediaMode.Instance}}"/><Run Text="{Binding WatchedEpisodes, StringFormat=': {0}'}"/>
+                                                </TextBlock>
+                                                <TextBlock HorizontalAlignment="Right"
+                                                           Text="{Binding Details.NumEpisodes, Converter={x:Static misc:MediaMode.TotalText}}"
+                                                           Foreground="{StaticResource TextSecondary}"
+                                                           FontSize="12"/>
+                                            </Grid>
+                                            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                                                <Button Classes="ghost round"
+                                                    Command="{Binding DecrementWatchedEpisodesCommand}"
+                                                    Background="#00000000"
+                                                    Foreground="White"
+                                                    Width="40" Height="40"
+                                                    CornerRadius="20"
+                                                    BorderThickness="0">
+                                                    <Image Source="{SvgImage /Resources/Icons/minus_icon.svg}" Width="20" Height="20" />
+                                                </Button>
+                                                <Panel VerticalAlignment="Center" Margin="8,0" MinWidth="40">
+                                                    <Button Command="{Binding StartEditingEpisodesCommand}"
+                                                            IsVisible="{Binding !IsEditingEpisodes}"
+                                                            Background="Transparent"
+                                                            BorderThickness="0"
+                                                            Padding="6,2"
+                                                            Cursor="Hand"
+                                                            HorizontalAlignment="Stretch"
+                                                            HorizontalContentAlignment="Center"
+                                                            ToolTip.Tip="Cliquer pour modifier">
+                                                        <TextBlock Text="{Binding WatchedEpisodes}"
+                                                                   Foreground="White"
+                                                                   HorizontalAlignment="Center"/>
+                                                    </Button>
+                                                    <TextBox x:Name="EpisodesInputBox"
+                                                             IsVisible="{Binding IsEditingEpisodes}"
+                                                             Text="{Binding EpisodesInput, Mode=TwoWay}"
+                                                             MinWidth="40"
+                                                             Padding="4,2"
+                                                             VerticalAlignment="Center"
+                                                             HorizontalContentAlignment="Center"
+                                                             LostFocus="OnEpisodesInputLostFocus">
+                                                        <TextBox.KeyBindings>
+                                                            <KeyBinding Gesture="Enter" Command="{Binding CommitEpisodesInputCommand}"/>
+                                                            <KeyBinding Gesture="Escape" Command="{Binding CancelEditingEpisodesCommand}"/>
+                                                        </TextBox.KeyBindings>
+                                                    </TextBox>
+                                                </Panel>
+                                                <Button Classes="ghost round"
+                                                    Command="{Binding IncrementWatchedEpisodesCommand}"
+                                                    Background="#00000000"
+                                                    Foreground="White"
+                                                    Width="40" Height="40"
+                                                    CornerRadius="20"
+                                                    BorderThickness="0">
+                                                    <Image Source="{SvgImage /Resources/Icons/add_icon.svg}" Width="20" Height="20" />
+                                                </Button>
+                                            </StackPanel>
+                                        </StackPanel>
+                                        
+                                        <!-- Anime Stats -->
+                                        <Border Grid.Row="2"
+                                                Margin="0, 10, 0, 0"
+                                                Background="Transparent"
+                                                CornerRadius="8"
+                                                Padding="15">
+                                            <UniformGrid Columns="3" Rows="2" HorizontalAlignment="Center" RowSpacing="20">
+                                                <!-- Watching -->
+                                                <StackPanel Spacing="4" HorizontalAlignment="Center" Margin="10,0">
+                                                    <TextBlock Text="{Binding Details.Statistics.StatusStats.Watching}"
+                                                               FontSize="16"
+                                                               FontWeight="Bold"
+                                                               Foreground="White"
+                                                               HorizontalAlignment="Center"/>
+                                                    <TextBlock Text="{Binding Watching, Source={x:Static misc:MediaMode.Instance}}"
+                                                               FontSize="12"
+                                                               Foreground="{StaticResource TextSecondary}"
+                                                               HorizontalAlignment="Center"/>
+                                                </StackPanel>
+                                                
+                                                <!-- Completed -->
+                                                <StackPanel Spacing="4" HorizontalAlignment="Center" Margin="10,0">
+                                                    <TextBlock Text="{Binding Details.Statistics.StatusStats.Completed}"
+                                                               FontSize="16"
+                                                               FontWeight="Bold"
+                                                               Foreground="White"
+                                                               HorizontalAlignment="Center"/>
+                                                    <TextBlock Text="Terminé"
+                                                               FontSize="12"
+                                                               Foreground="{StaticResource TextSecondary}"
+                                                               HorizontalAlignment="Center"/>
+                                                </StackPanel>
+
+                                                <!-- Plan to Watch -->
+                                                <StackPanel Spacing="4" HorizontalAlignment="Center" Margin="10,0">
+                                                    <TextBlock Text="{Binding Details.Statistics.StatusStats.PlanToWatch}"
+                                                               FontSize="16"
+                                                               FontWeight="Bold"
+                                                               Foreground="White"
+                                                               HorizontalAlignment="Center"/>
+                                                    <TextBlock Text="{Binding PlanTo, Source={x:Static misc:MediaMode.Instance}}"
+                                                               FontSize="12"
+                                                               Foreground="{StaticResource TextSecondary}"
+                                                               HorizontalAlignment="Center"/>
+                                                </StackPanel>
+
+                                                <!-- On Hold -->
+                                                <StackPanel Spacing="4" HorizontalAlignment="Center" Margin="10,0">
+                                                    <TextBlock Text="{Binding Details.Statistics.StatusStats.OnHold}"
+                                                               FontSize="16"
+                                                               FontWeight="Bold"
+                                                               Foreground="White"
+                                                               HorizontalAlignment="Center"/>
+                                                    <TextBlock Text="En pause"
+                                                               FontSize="12"
+                                                               Foreground="{StaticResource TextSecondary}"
+                                                               HorizontalAlignment="Center"/>
+                                                </StackPanel>
+
+                                                <!-- Dropped -->
+                                                <StackPanel Spacing="4" HorizontalAlignment="Center" Margin="10,0">
+                                                    <TextBlock Text="{Binding Details.Statistics.StatusStats.Dropped}"
+                                                               FontSize="16"
+                                                               FontWeight="Bold"
+                                                               Foreground="White"
+                                                               HorizontalAlignment="Center"/>
+                                                    <TextBlock Text="Abandonné"
+                                                               FontSize="12"
+                                                               Foreground="{StaticResource TextSecondary}"
+                                                               HorizontalAlignment="Center"/>
+                                                </StackPanel>
+
+                                                <!-- Favorites -->
+                                                <StackPanel Spacing="4" HorizontalAlignment="Center" Margin="10,0">
+                                                    <TextBlock Text="{Binding Details.NumFavorites}"
+                                                               FontSize="16"
+                                                               FontWeight="Bold"
+                                                               Foreground="White"
+                                                               HorizontalAlignment="Center"/>
+                                                    <TextBlock Text="Favoris"
+                                                               FontSize="12"
+                                                               Foreground="{StaticResource TextSecondary}"
+                                                               HorizontalAlignment="Center"/>
+                                                </StackPanel>
+                                            </UniformGrid>
+                                        </Border>
+                                        <!-- Related -->
+                                        <StackPanel Grid.Row="3" Margin="0,30,0,0" Spacing="12" IsVisible="{Binding HasRelated}">
+                                            <TextBlock Text="Associés" FontSize="20" FontWeight="Bold" Foreground="White"/>
+                                            <ItemsControl ItemsSource="{Binding Related}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <StackPanel Spacing="8"/>
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate DataType="vm:RelatedEntry">
+                                                        <Button Classes="ghost"
+                                                                Background="{StaticResource Surface2}"
+                                                                CornerRadius="8"
+                                                                Padding="8"
+                                                                Cursor="Hand"
+                                                                HorizontalAlignment="Stretch"
+                                                                HorizontalContentAlignment="Stretch"
+                                                                Command="{Binding $parent[UserControl].((vm:AnimeDetailsViewModel)DataContext).OpenRelatedCommand}"
+                                                                CommandParameter="{Binding Card.AnimeId}">
+                                                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                                                <Border Width="48" Height="68" CornerRadius="6" ClipToBounds="True" Background="{StaticResource Background1}">
+                                                                    <Image asyncImageLoader:ImageLoader.Source="{Binding Card.ImageUrl}" Stretch="UniformToFill"/>
+                                                                </Border>
+                                                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                                                                    <TextBlock Text="{Binding Label}" FontSize="11" FontWeight="SemiBold" Foreground="#FF6B8E"/>
+                                                                    <TextBlock Text="{Binding Card.Title}"
+                                                                               FontSize="13"
+                                                                               FontWeight="Medium"
+                                                                               Foreground="White"
+                                                                               TextWrapping="Wrap"
+                                                                               MaxLines="2"
+                                                                               TextTrimming="CharacterEllipsis"/>
+                                                                </StackPanel>
+                                                            </Grid>
+                                                        </Button>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <StackPanel Grid.Column="1" Margin="40, 0, 0, 0">
+                                        <!-- Synopsis -->
+                                        <TextBlock Text="{Binding Details.Synopsis}"
+                                                   FontSize="15"
+                                                   Foreground="{StaticResource White}"
+                                                   TextWrapping="Wrap"
+                                                   LineHeight="24"
+                                                   Margin="0,0,0,20"/>
+                                            
+                                        <!-- Genre Tags -->
+                                        <ItemsControl ItemsSource="{Binding Details.Genres}" Margin="0,0,0,20">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel Orientation="Horizontal"/>
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Background="#44E50914"
+                                                            CornerRadius="16"
+                                                            Padding="16,8"
+                                                            Margin="0,0,10,10">
+                                                        <TextBlock Text="{Binding}"
+                                                                   FontSize="13"
+                                                                   Foreground="#FF6B8E"
+                                                                   FontWeight="Medium"/>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        
+                                        <TextBlock Text="Vidéos"
+                                                   FontSize="24"
+                                                   Foreground="White"
+                                                   FontWeight="Bold"
+                                                   Margin="0,0,0,20"
+                                                   IsVisible="{Binding HasVideos}"/>
+                                        <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                                                      VerticalScrollBarVisibility="Disabled"
+                                                      IsVisible="{Binding HasVideos}">
+                                            <ItemsControl ItemsSource="{Binding Details.Videos}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <WrapPanel Orientation="Horizontal" ItemSpacing="15" LineSpacing="15"/>
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate DataType="models:AnimeVideo">
+                                                        <Border x:Name="thumbnailCard"
+                                                                Width="380"
+                                                                Height="214"
+                                                                CornerRadius="10"
+                                                                ClipToBounds="True"
+                                                                BoxShadow="0 6 24 #50000000"
+                                                                Cursor="Hand"
+                                                                Tag="{Binding Url}"
+                                                                ToolTip.Tip="{Binding Title}">
+                                                            <Grid>
+                                                                <Image asyncImageLoader:ImageLoader.Source="{Binding Thumbnail}"
+                                                                       Stretch="UniformToFill"/>
+                                                                <Button IsVisible="{Binding #thumbnailCard.IsPointerOver}"
+                                                                        HorizontalAlignment="Center"
+                                                                        VerticalAlignment="Center"
+                                                                        Background="#00000000"
+                                                                        CommandParameter="{Binding Url}"
+                                                                        Command="{Binding $parent[UserControl].((vm:AnimeDetailsViewModel)DataContext).OpenUrlCommand}">
+                                                                    <Grid>
+                                                                        <Ellipse Width="50" Height="50"
+                                                                                Fill="{StaticResource RedColor}"
+                                                                                Opacity="0.95"/>
+                                                                        <PathIcon Data="M8 5v14l11-7z"
+                                                                                Width="25" Height="25"
+                                                                                Foreground="White"
+                                                                                Margin="6,0,0,0"/>
+                                                                    </Grid>
+                                                                </Button>
+                                                            </Grid>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </ScrollViewer>
+
+                                    </StackPanel>
+                                </Grid>
+                            </Grid>
+                        </Grid>
+                    </ScrollViewer>
+                </TabItem>
+                
+                <!-- Torrents Tab -->
+                <TabItem>
+                    <views:TorrentSearchView Margin="30,75,30,0" DataContext="{Binding TorrentSearchViewModel}" />
+                </TabItem>
+            </TabControl>
+            
+            <!-- Nothing selected yet -->
+            <StackPanel HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Spacing="14"
+                        IsVisible="{Binding Details, Converter={x:Static ObjectConverters.IsNull}}">
+                <Image Source="/Resources/nothingtoseehere_transparent_small.png"
+                       Width="260"
+                       RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                <TextBlock Text="{Binding NounLower, Source={x:Static misc:MediaMode.Instance}, StringFormat='Aucun {0} sélectionné'}"
+                           FontSize="26"
+                           FontWeight="Bold"
+                           Foreground="{StaticResource White}"
+                           HorizontalAlignment="Center"/>
+                <TextBlock Text="{Binding EmptyHint, Source={x:Static misc:MediaMode.Instance}}"
+                           FontSize="14"
+                           Foreground="{StaticResource TextSecondary}"
+                           TextAlignment="Center"
+                           TextWrapping="Wrap"
+                           MaxWidth="420"
+                           HorizontalAlignment="Center"/>
+                <Button Classes="primary" Padding="20,10" HorizontalAlignment="Center" Margin="0,8,0,0" Click="GoToBrowse">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Image Source="{SvgImage /Resources/Icons/home_icon.svg}" Width="16" Height="16"/>
+                        <TextBlock Text="{Binding NounLower, Source={x:Static misc:MediaMode.Instance}, StringFormat='Parcourir les {0}'}" FontSize="14"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+
+            <TabStrip IsVisible="{Binding Details, Converter={x:Static ObjectConverters.IsNotNull}}"
+                Padding="50,20,50,0" 
+                SelectedIndex="{Binding #MainTabControl.SelectedIndex, Mode=TwoWay}">
+                <TabStripItem Content="Détails"/>
+                <TabStripItem Content="Torrents" IsVisible="{Binding IsAnime, Source={x:Static misc:MediaMode.Instance}}"/>
+            </TabStrip>
+        </Grid>
+    </Border>
+</UserControl>

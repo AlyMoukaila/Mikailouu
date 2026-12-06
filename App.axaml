@@ -1,0 +1,173 @@
+<Application
+    x:Class="Mikailouu.App"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:conv="clr-namespace:Mikailouu.Converters"
+    RequestedThemeVariant="Dark">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="/Resources/MainResources.axaml" />
+                <ResourceDictionary>
+                    <conv:GreaterThanZeroConverter x:Key="GreaterThanZeroConverter" />
+                    <conv:SeederColorConverter x:Key="SeederColorConverter" />
+                    <conv:AnimeTypeToColorConverter x:Key="AnimeTypeToColorConverter" />
+                    <conv:ValueToGridLengthConverter  x:Key="ValueToGridLengthConverter" />
+                    <conv:EqualToZeroConverter x:Key="EqualToZeroConverter" />
+                    <conv:EnumMatchConverter x:Key="EnumMatchConverter" />
+                    <conv:BoolToColorConverter x:Key="BoolToColorConverter" />
+                    <conv:StringToFormattedIntConverter x:Key="StringToFormattedIntConverter" />
+                    <conv:YoutubeEmbedUrlToWatchUrlConverter x:Key="YoutubeEmbedUrlToWatchUrlConverter" />
+                    <conv:BoolToViewButtonBackgroundConverter x:Key="BoolToViewButtonBackgroundConverter" />
+                    <conv:StatusToColorConverter x:Key="StatusToColorConverter" />
+                    <conv:DateToYearConverter x:Key="DateToYearConverter" />
+                    <conv:AllTrueMultiValueConverter x:Key="AllTrueMultiValueConverter" />
+                    <conv:CalendarColumnBorderThicknessConverter x:Key="CalendarColumnBorderThicknessConverter" />
+                    <conv:HexToBrushConverter x:Key="HexToBrushConverter" />
+                    <conv:YoutubeThumbnailConverter x:Key="YoutubeThumbnailConverter" />
+                    <conv:ResolutionFromFileNameConverter x:Key="ResolutionFromFileNameConverter" />
+                </ResourceDictionary>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+    <Application.Styles>
+        <FluentTheme />
+        <StyleInclude Source="avares://AsyncImageLoader.Avalonia/AdvancedImage.axaml"/>
+
+        <Style Selector="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+        </Style>
+        <Style Selector="Button /template/ ContentPresenter">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.12" />
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button:disabled">
+            <Setter Property="Cursor" Value="Arrow"/>
+        </Style>
+        <Style Selector="TextBox /template/ Border#PART_BorderElement">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0,4" />
+        </Style>
+        <Style Selector="TabItem, TabStripItem">
+            <Setter Property="Padding" Value="0,6" />
+            <Setter Property="Margin" Value="0,0,28,0" />
+        </Style>
+
+        <Style Selector="Button.primary">
+            <Setter Property="Background" Value="{StaticResource AccentRed}" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Button.primary /template/ ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource AccentRed}" />
+        </Style>
+        <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource AccentRedHover}" />
+        </Style>
+        <Style Selector="Button.primary:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource AccentRedDark}" />
+        </Style>
+        <Style Selector="Button.primary:disabled /template/ ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource Surface2}" />
+            <Setter Property="TextElement.Foreground" Value="{StaticResource TextMuted}" />
+        </Style>
+
+        <!-- Ghost button: transparent until hovered (chevrons, inline icons) -->
+        <Style Selector="Button.ghost">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="Button.ghost /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Button.ghost:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#1AFFFFFF" />
+        </Style>
+        <Style Selector="Button.ghost:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="#2AFFFFFF" />
+        </Style>
+
+        <Style Selector="Button.round">
+            <Setter Property="Width" Value="40" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="20" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+
+        <Style Selector="Button.nav-button">
+            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="Margin" Value="4,0" />
+            <Setter Property="MinWidth" Value="40" />
+            <Setter Property="Height" Value="32" />
+        </Style>
+
+        <Style Selector="TextBox.search-box">
+            <Setter Property="Height" Value="38" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Padding" Value="4,0,4,0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBox.search-box /template/ TextBlock#PART_Watermark">
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBox.search-box /template/ TextPresenter#PART_TextPresenter">
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.search-icon-btn">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Width" Value="30" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="4,0,0,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.search-icon-btn /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Button.search-icon-btn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#1AFFFFFF" />
+        </Style>
+        <Style Selector="Button.search-icon-btn:pointerover PathIcon">
+            <Setter Property="Foreground" Value="{StaticResource White}" />
+        </Style>
+
+        <Style Selector="TextBlock.section-label">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="{StaticResource TextMuted}" />
+            <Setter Property="LetterSpacing" Value="1.2" />
+        </Style>
+
+        <Style Selector="TextBlock.page-title">
+            <Setter Property="FontSize" Value="30" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="{StaticResource White}" />
+        </Style>
+
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="{StaticResource Background0}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Border}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+        </Style>
+    </Application.Styles>
+</Application>

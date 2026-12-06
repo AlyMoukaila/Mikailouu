@@ -1,0 +1,60 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		xmlns:vm="clr-namespace:Mikailouu.ViewModels;assembly=Mikailouu"
+        x:Class="Mikailouu.Views.ConfirmEpisodeWindow"
+		x:DataType="vm:ConfirmEpisodeViewModel"
+        Width="320" Height="160"
+        CanResize="False"
+		SystemDecorations="None"
+        WindowStartupLocation="CenterOwner"
+        TransparencyLevelHint="AcrylicBlur"
+		ExtendClientAreaToDecorationsHint="True"
+        Background="Transparent">
+
+	<Design.DataContext>
+		<vm:ConfirmEpisodeViewModel/>
+	</Design.DataContext>
+
+	<Border CornerRadius="12" Padding="20" Background="{StaticResource Background0}" BorderBrush="{StaticResource BorderLight}" BorderThickness="1">
+		<StackPanel Spacing="12">
+			<ExperimentalAcrylicBorder IsHitTestVisible="False">
+				<ExperimentalAcrylicBorder.Material>
+					<ExperimentalAcrylicMaterial
+						BackgroundSource="Digger"
+						TintColor="Black"
+						TintOpacity="1"
+						MaterialOpacity="1" />
+				</ExperimentalAcrylicBorder.Material>
+			</ExperimentalAcrylicBorder>
+
+			<StackPanel Orientation="Horizontal">
+				<TextBlock Text="Marquer l’épisode "
+				           Foreground="White"
+				           FontSize="16"
+				           TextWrapping="Wrap"
+				           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+				
+				<ComboBox ItemsSource="{Binding EpisodeNumbers}"
+				          SelectedItem="{Binding EpisodeNumber}"
+				          MinWidth="60"
+				          VerticalAlignment="Center"/>
+				
+				<TextBlock Text=" comme terminé ?"
+				           Foreground="White"
+				           FontSize="16"
+				           TextWrapping="Wrap"
+				           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+			</StackPanel>
+			<StackPanel Orientation="Horizontal"
+						HorizontalAlignment="Center"
+						Spacing="16">
+				<Button Content="Oui" Classes="primary"
+						Width="80"
+						Click="OnYes"/>
+				<Button Content="Non"
+						Width="80"
+						Click="OnNo"/>
+			</StackPanel>
+		</StackPanel>
+	</Border>
+</Window>
